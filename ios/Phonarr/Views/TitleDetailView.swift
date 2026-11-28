@@ -101,6 +101,11 @@ struct TitleDetailView: View {
                     .buttonStyle(.borderedProminent).controlSize(.large).disabled(true)
             case .failed:
                 FailureBox(status: status) { Task { await model.retry(type, id: id) } }
+            case .searching:
+                Button { Task { await model.retry(type, id: id) } } label: {
+                    Label("Search again", systemImage: "arrow.clockwise").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered).controlSize(.large)
             default:
                 EmptyView()
             }

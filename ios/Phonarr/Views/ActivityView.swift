@@ -3,6 +3,7 @@ import SwiftUI
 struct ActivityView: View {
     @Environment(AppModel.self) private var model
     @State private var loaded = false
+    @State private var query = ""
     /// Downloads | Calendar, remembered per device.
     @AppStorage("activitySegment") private var segment = "downloads"
 
@@ -23,6 +24,7 @@ struct ActivityView: View {
                 }
             }
             .navigationTitle("Activity")
+            .searchable(text: $query, prompt: "Filter requested titles")
             .navigationDestination(for: ActivityItem.self) { TitleDetailView(type: $0.type, id: $0.id) }
             .navigationDestination(for: MediaCard.self) { TitleDetailView(type: $0.type, id: $0.id, seed: $0) }
             .task {
@@ -37,10 +39,12 @@ struct ActivityView: View {
     private var downloads: some View {
         List {
             ServiceBanner().listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-            let failed = model.activity.filter { live($0).state == .failed }
-            let active = model.activity.filter { live($0).state.isDownloading }
-            let done = model.activity.filter { live($0).state == .complete }
-            let waiting = model.activity.filter {
+            let q = query.trimmingCharacters(in: .whitespaces)
+            let items = q.isEmpty ? model.activity : model.activity.filter { ($0.title ?? "").localizedCaseInsensitiveContains(q) }
+            let failed = items.filter { live($0).state == .failed }
+            let active = items.filter { live($0).state.isDownloading }
+            let done = items.filter { live($0).state == .complete }
+            let waiting = items.filter {
                 let s = live($0).state
                 return s != .failed && s != .complete && !s.isDownloading
             }
@@ -91,6 +95,11 @@ struct ActivityRow: View {
                         Task { await model.retry(item.type, id: item.id) }
                     }
                     .buttonStyle(.bordered).tint(.red).controlSize(.small)
+                } else if status.state == .searching {
+                    Button("Search again", systemImage: "arrow.clockwise") {
+                        Task { await model.retry(item.type, id: item.id) }
+                    }
+                    .buttonStyle(.bordered).controlSize(.small)
                 }
             }
         }

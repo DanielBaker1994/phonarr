@@ -199,6 +199,8 @@ struct PosterCell: View {
             }
         } else if status.state == .failed {
             Button("Retry", systemImage: "arrow.clockwise") { Task { await model.retry(card.type, id: card.id) } }
+        } else if status.state == .searching {
+            Button("Search again", systemImage: "arrow.clockwise") { Task { await model.retry(card.type, id: card.id) } }
         }
         if let onSelect, status.state == .notRequested || status.state == .failed {
             Button("Select", systemImage: "checkmark.circle", action: onSelect)

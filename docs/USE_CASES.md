@@ -118,6 +118,7 @@ When the gateway has `auth.required` off (the default, for a private network), t
 | T5 | Queued / Searching / Downloading / Importing / Paused / Stalled | Status line with icon, % and bar where known, Arr's message ("Waiting for a release") | `StatusLine` | ✅ |
 | T6 | Complete | "In library" in green, no action | `StatusLine` | ✅ |
 | T7 | Failed (download) | Red box with Arr's message, Retry (clears the failed grab, searches again on the same record) | `FailureBox` | ✅ |
+| T7a | Waiting for a release (searching) | **Search again** button under the header: searches Radarr/Sonarr again on the same record (no duplicate). Also in the poster menu and the Activity row | `detail.js`, `activity.js`, `components.js` / `TitleDetailView`, `ActivityView`, `BrowseViews.menu` | ✅ web 📱 iPhone (uncompiled) |
 | T8 | Failed (config) | "Needs attention in Settings", Retry, and **Open request defaults** | `FailureBox` | 🔧 had no way to reach the fix |
 | T9 | Series | Episodes by season with per-episode state and progress | `EpisodeList` | ✅ |
 | T10 | More like this | Row of similar titles with a reason under each; See all → grid with "Include TV/films" toggle | `Views/SimilarViews.swift` | ✅ |
@@ -141,6 +142,7 @@ When the gateway has `auth.required` off (the default, for a private network), t
 | ID | Situation | Expected | Code | |
 |---|---|---|---|---|
 | A1 | Something downloading | Sections Needs attention / In progress (downloading or importing only) / Recently added / Waiting (queued, paused, stalled, waiting for a release); bars move every 5 s while open | `Views/ActivityView.swift`, gateway `POLL_WATCHING` | ✅ |
+| A1a | Filter box above the list (web) / search field (iPhone) | Narrows every section by title, so a stuck "Waiting" title is quick to find; its row has **Search again** | `Downloads` / `ActivityView.downloads` | ✅ web 📱 iPhone (uncompiled) |
 | A2 | Failed row | Message + Retry right in the row | `ActivityRow` | ✅ 📱 check Retry doesn't also open details |
 | A3 | Empty | "No activity" | `ActivityView` | ✅ |
 | A4 | Arr down | Banner, statuses marked "(last known)" | `ServiceBanner`, `StatusLine` | ✅ |

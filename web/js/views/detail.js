@@ -54,6 +54,8 @@ export function TitleDetailView({ type, id }) {
             onClick=${() => (plan?.problem ? customize() : S.add(type, id))}><${Icon} name="plus" /> Add to Library</button>
           <${PlanSummary} plan=${plan} change=${customize} />`}
         ${status.state === "submitting" && html`<button class="btn primary large" disabled><${Spinner} small /></button>`}
+        ${status.state === "searching" && html`
+          <button class="btn large" onClick=${() => S.retry(type, id)}><${Icon} name="retry" /> Search again</button>`}
         ${status.state === "failed" && html`<${FailureBox} status=${status} retry=${() => S.retry(type, id)} />`}
       </div>
 

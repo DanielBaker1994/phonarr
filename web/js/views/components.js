@@ -185,6 +185,8 @@ export function PosterMenu() {
         <button class="menu-item" onClick=${act(() => S.customize([card]))}><${Icon} name="sliders" /><span>Customize Request…</span></button>`}
       ${status.state === "failed" && html`
         <button class="menu-item" onClick=${act(() => S.retry(card.type, card.id))}><${Icon} name="retry" /><span>Retry</span></button>`}
+      ${status.state === "searching" && html`
+        <button class="menu-item" onClick=${act(() => S.retry(card.type, card.id))}><${Icon} name="retry" /><span>Search again<small>Force a new search for a release</small></span></button>`}
       ${onSelect && S.isSelectable(card) && html`
         <button class="menu-item" onClick=${act(onSelect)}><${Icon} name="check-circle" /><span>Select</span></button>`}
       <button class="menu-item" onClick=${act(() => openTitle(card))}><${Icon} name="info" /><span>Open details</span></button>

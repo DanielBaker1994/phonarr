@@ -38,17 +38,24 @@ export function ActivityView() {
 }
 
 function Downloads() {
+  const [query, setQuery] = useState("");
   const live = (item) => S.statusOf(item.type, item.id, item.status);
-  const failed = state.activity.filter((a) => live(a).state === "failed");
-  const active = state.activity.filter((a) => isDownloading(live(a).state));
-  const waiting = state.activity.filter((a) => !["failed", "complete"].includes(live(a).state) && !isDownloading(live(a).state));
-  const done = state.activity.filter((a) => live(a).state === "complete");
+  const q = query.trim().toLowerCase();
+  const items = q ? state.activity.filter((a) => (a.title || "").toLowerCase().includes(q)) : state.activity;
+  const failed = items.filter((a) => live(a).state === "failed");
+  const active = items.filter((a) => isDownloading(live(a).state));
+  const waiting = items.filter((a) => !["failed", "complete"].includes(live(a).state) && !isDownloading(live(a).state));
+  const done = items.filter((a) => live(a).state === "complete");
   const section = (title, items) => items.length > 0 && html`<div class="group">
     <div class="group-header">${title}</div>
     <div class="group-body">${items.map((a) => html`<${ActivityRow} key=${`${a.type}:${a.id}`} item=${a} status=${live(a)} />`)}</div>
   </div>`;
   return html`
     <${ServiceBanner} />
+    ${state.activity.length > 0 && html`<div class="searchbar"><${Icon} name="search" size=${16} />
+      <input type="search" placeholder="Filter requested titles" aria-label="Filter requested titles" value=${query}
+        onInput=${(e) => setQuery(e.target.value)} autocomplete="off" autocapitalize="off" spellcheck="false" /></div>`}
+    ${q && !items.length && html`<${Empty} icon="activity" title="No match">Nothing requested matches "${query}".<//>`}
     ${!state.activityLoaded && html`<div class="center pad"><${Spinner} /></div>`}
     ${section("Needs attention", failed)}
     ${section("In progress", active)}
@@ -68,6 +75,9 @@ function ActivityRow({ item, status }) {
         ${status.message && html`<div class="small bad clamp3">${status.message}</div>`}
         <button class="btn small danger" onClick=${(e) => { e.stopPropagation(); S.retry(item.type, item.id); }}>
           <${Icon} name="retry" size=${14} /> Retry</button>`}
+      ${status.state === "searching" && html`
+        <button class="btn small" onClick=${(e) => { e.stopPropagation(); S.retry(item.type, item.id); }}>
+          <${Icon} name="retry" size=${14} /> Search again</button>`}
     </div>
     <${Icon} name="chevron" size=${16} cls="muted" />
   </div>`;

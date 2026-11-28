@@ -381,6 +381,22 @@ def test_failed_download_retry_reuses_existing_record(client, fake):
     assert len(fake.movies) == 1 and len(fake.posts) == 1  # no second Radarr record
 
 
+def test_waiting_for_release_can_be_searched_again(client, fake):
+    configure(client)
+    client.post("/v1/requests", json={"type": "movie", "id": 10331}, headers=AUTH)
+    mid = fake.movies[0]["id"]
+    client.portal.call(client.app.state.gateway.refresh_status)
+    st = client.get("/v1/status", headers=AUTH).json()["items"]["movie:10331"]
+    assert st["state"] == "searching" and st["message"] == "Waiting for a release"
+    fake.commands.clear()
+    gw = client.app.state.gateway
+    gw._last_retry.clear()
+    r = client.post("/v1/requests/movie/10331/retry", headers=AUTH)
+    assert r.status_code == 200 and r.json()["status"]["state"] == "searching"
+    assert fake.commands[-1] == {"name": "MoviesSearch", "movieIds": [mid]}
+    assert len(fake.movies) == 1
+
+
 def test_unavailable_service_keeps_stale_status(client, fake):
     configure(client)
     client.post("/v1/requests", json={"type": "movie", "id": 10331}, headers=AUTH)

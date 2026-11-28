@@ -320,7 +320,7 @@ export const retry = log.traced("store.retry", async (type, id) => {
     log.info("retry", { key });
     const r = await api.retry(type, id);
     state.statuses[key] = r.status;
-    toast("Retrying");
+    toast(state.statuses[key]?.state === "searching" ? "Searching again" : "Retrying");
   } catch (e) {
     log.error("retry_failed", { key, error: e.message });
     state.statuses[key] = { state: "failed", message: e.message, error_kind: e.kind };

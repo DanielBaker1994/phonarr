@@ -318,7 +318,7 @@ final class AppModel {
             AppLog.info("retry", ["key": key])
             let r = try await api.retry(type, id: id)
             statuses[key] = r.status
-            toast = "Retrying"
+            toast = r.status.state == .searching ? "Searching again" : "Retrying"
         } catch {
             AppLog.error("retry_failed", ["key": key, "error": error.localizedDescription])
             statuses[key] = MediaStatus(state: .failed, message: error.localizedDescription,
